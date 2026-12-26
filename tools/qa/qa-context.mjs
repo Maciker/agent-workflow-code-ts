@@ -22,11 +22,81 @@ export function runGit(root, args) {
 }
 
 export function resolveRefSha(root, ref) {
-  const sha = runGit(root, ["rev-parse", ref]).trim();
+  const sha = runGit(root, ["rev-parse", "--verify", ref + "^{commit}"]).trim();
   if (!/^[0-9a-f]{40}$/i.test(sha)) {
     throw new Error("Ref " + ref + " did not resolve to a full commit SHA");
   }
   return sha;
+}
+
+function runGitBytes(root, args) {
+  try {
+    return execFileSync("git", args, { cwd: root, maxBuffer: 200 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    throw new Error("git " + args.join(" ") + " failed: " + error.message);
+  }
+}
+
+/** The content of `filePath` at `sha`, or null when the file does not exist in that commit. */
+export function readBlob(root, sha, filePath) {
+  try {
+    return execFileSync("git", ["show", sha + ":" + filePath], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 50 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Identifies the digest below. It hashes the raw tree diff (every changed path with its exact
+ * before and after blob ids), not a rendered patch: rendered patches vary with the git version
+ * and configuration, the raw tree diff does not.
+ */
+export const DIFF_DIGEST_ALGORITHM = "git-diff-tree-raw-v1";
+
+/**
+ * Exact evidence of what a review covers: the merge-base of base and head, and a digest of the
+ * complete change between that merge-base and head. Reproduce it with:
+ *   git diff-tree -r --no-renames --full-index -z "$(git merge-base BASE HEAD)" HEAD | sha256sum
+ */
+export function diffEvidence(root, baseSha, headSha) {
+  const mergeBaseSha = runGit(root, ["merge-base", baseSha, headSha]).trim();
+  if (!/^[0-9a-f]{40}$/i.test(mergeBaseSha)) throw new Error("No merge-base between " + baseSha + " and " + headSha);
+  const raw = runGitBytes(root, ["diff-tree", "-r", "--no-renames", "--full-index", "-z", mergeBaseSha, headSha]);
+  const fields = raw.toString("utf8").split("\0").filter(Boolean);
+  const files = [];
+  for (let index = 0; index + 1 < fields.length; index += 2) {
+    files.push({ status: fields[index].split(" ").at(-1), path: fields[index + 1] });
+  }
+  return {
+    baseSha,
+    headSha,
+    mergeBaseSha,
+    diffSha256: crypto.createHash("sha256").update(raw).digest("hex"),
+    diffAlgorithm: DIFF_DIGEST_ALGORITHM,
+    files,
+  };
+}
+
+/** Changed paths between two commits with rename detection: `{ status, path, previousPath }`. */
+export function changedFiles(root, fromSha, toSha) {
+  const fields = runGitBytes(root, ["diff", "--name-status", "-M", "-z", fromSha, toSha]).toString("utf8").split("\0").filter(Boolean);
+  const files = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    const status = fields[index][0];
+    if (status === "R" || status === "C") {
+      files.push({ status, previousPath: fields[index + 1], path: fields[index + 2] });
+      index += 2;
+    } else {
+      files.push({ status, previousPath: fields[index + 1], path: fields[index + 1] });
+      index += 1;
+    }
+  }
+  return files;
 }
 
 /**
