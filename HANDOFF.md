@@ -93,7 +93,7 @@ different model families.
 
 - `main`: `dc22a2c42c360b0c9bd3433b2e5c31798ee24ab3` —
   `docs: record 2026-10-13 public release review (#13)`
-- PR #16 tip: `e69f22d129471c312e7dfc2634503777d130680b`
+- PR #16 tip: `6db785be209c20a1af69ebd0a58d7400503ecdd7` (privacy scrub + this handoff)
 
 Do not force-push or rewrite history on this public repository.
 
