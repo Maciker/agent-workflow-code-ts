@@ -76,13 +76,46 @@
           "pattern": "^[0-9a-fA-F]{40}$"
         },
         "digest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "algorithm": {
           "type": "string"
+        },
+        "mergeBaseSha": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{40}$"
         },
         "files": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "testIntegrity": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object"
+        },
+        "findings": {
+          "type": "array"
+        }
+      }
+    },
+    "evidenceBundle": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array"
         }
       }
     },

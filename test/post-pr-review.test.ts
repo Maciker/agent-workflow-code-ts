@@ -68,9 +68,68 @@ describe("post-PR review state machine", () => {
     const input = baseInput();
     input.review.reviewer = { identity: "cursor:composer-2.5", verified: false, independent: false };
     expect(run(input).report.status).toBe("BLOCKED");
+    expect(run(input).report.reasons).toContain("reviewer_identity_unverified");
     const unpublished = baseInput();
     delete unpublished.publication;
     expect(run(unpublished).report.status).toBe("PENDING");
+  });
+
+  it("blocks when the reviewer is the same model family as the implementer", () => {
+    const input = baseInput();
+    input.review.reviewer = { identity: "openai:gpt-x", provider: "openai", model: "gpt-x", evidence: "declared" };
+    input.review.implementer = { identity: "azure:o3-mini", provider: "azure", model: "o3-mini", evidence: "declared" };
+
+    const result = run(input);
+
+    expect(result.report.status).toBe("BLOCKED");
+    expect(result.report.reasons).toContain("reviewer_is_not_independent");
+    expect(result.result.status).not.toBe(0);
+  });
+
+  it("blocks when the same model reviews through another provider", () => {
+    const input = baseInput();
+    input.review.implementer = { identity: "anthropic:claude-sonnet-x", provider: "anthropic", model: "claude-sonnet-x", evidence: "declared" };
+    input.review.reviewer = { identity: "openrouter:anthropic/claude-sonnet-x", provider: "openrouter", model: "anthropic/claude-sonnet-x", evidence: "harness", verified: true };
+
+    expect(run(input).report.reasons).toContain("reviewer_is_not_independent");
+  });
+
+  it("ignores a forged independent flag when the identities are not independent", () => {
+    const input = baseInput();
+    input.review.reviewer = { identity: "openai:gpt-x", provider: "openai", model: "gpt-x", evidence: "declared", independent: true, verified: true };
+    input.review.implementer = { identity: "openai:gpt-x", provider: "openai", model: "gpt-x", evidence: "declared", verified: true };
+
+    expect(run(input).report.reasons).toContain("reviewer_is_not_independent");
+  });
+
+  it("blocks when test-integrity evidence failed for the reviewed head", () => {
+    const input = baseInput();
+    input.testIntegrity = { status: "fail", summary: { blocking: 1 }, findings: [{ rule: "test-skipped" }] };
+
+    const result = run(input);
+
+    expect(result.report.status).toBe("BLOCKED");
+    expect(result.report.reasons).toContain("test_integrity_failed");
+  });
+
+  it("blocks when the evidence bundle is insufficient", () => {
+    const input = baseInput();
+    input.evidenceBundle = { status: "insufficient", reasons: ["required_evidence_missing:unit-tests"] };
+
+    expect(run(input).report.reasons).toContain("evidence_bundle_insufficient");
+  });
+
+  it("exits non-zero for BLOCKED and CHANGES_REQUESTED, but not for PENDING", () => {
+    const blocked = baseInput();
+    blocked.current.headSha = "3333333333333333333333333333333333333333";
+    const changes = baseInput();
+    changes.review.decision = "iterate";
+    const pending = baseInput();
+    delete pending.publication;
+
+    expect(run(blocked).result.status).not.toBe(0);
+    expect(run(changes).result.status).not.toBe(0);
+    expect(run(pending).result.status).toBe(0);
   });
   it("blocks when required checks failed", () => {
     const input = baseInput();

@@ -81,3 +81,4 @@ profiles:
   browser_qa: quality/profiles/browser-qa.md
   fullstack: quality/profiles/fullstack.md
   openspec: quality/profiles/openspec.md
+  review: quality/review-profile.json

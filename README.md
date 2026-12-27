@@ -96,9 +96,13 @@ pnpm quality:vendor      # sync + vendor check
 pnpm quality:codex       # validate the Codex adapter
 pnpm qa:prepare          # build an exact-SHA cross-model QA input from the diff
 pnpm qa:run              # request the QA review from the AI_QA_* provider (harness evidence)
+pnpm qa:command-reviewer # run a CLI reviewer (OpenCode-style) and record identities
 pnpm qa:record           # record declared implementer/reviewer model identities
 pnpm qa:gate             # validate the QA review JSON
-pnpm prepr:gate          # strict deterministic + exact-SHA PR gate
+pnpm test:integrity      # anti-false-green guard against weakened tests
+pnpm evidence:collect    # run profile evidence checks for HEAD
+pnpm prepr:gate          # strict exact-SHA + independence + integrity PR gate
+pnpm pr:evidence         # collect portable post-PR review input from local artifacts
 pnpm pr:review -- --input <post-pr-review-input.json> --report <post-pr-review-report.json>  # post-PR review state
 pnpm dogfood:check       # check scaffold and adapter structure
 pnpm doctor              # environment diagnostics

@@ -18,8 +18,8 @@ Never treat an agent response as accepted until checks have passed and a human h
 6. Review after execution.
 7. Run deterministic quality gates before opening or merging a PR.
 8. For agent-generated changes, run cross-model QA before final approval.
-9. Before opening an agent-generated PR, run `pnpm prepr:gate`; it validates the exact base/head SHA and that the declared reviewer and implementer models differ.
-10. After creating a PR, run `pnpm pr:review` against the exact PR base/head SHA and keep the result out of merge-ready states until it is APPROVED.
+9. Before opening an agent-generated PR, run `pnpm prepr:gate`; it validates the exact base/head/merge-base SHAs, the diff digest, test integrity, optional evidence bundle, and that the reviewer is an independent model family. It fails closed with `BLOCKED` when independence cannot be proven.
+10. After creating a PR, run `pnpm pr:evidence` then `pnpm pr:review` against the exact PR base/head SHA and keep the result out of merge-ready states until it is APPROVED.
 
 ## Commands
 
@@ -28,9 +28,13 @@ pnpm quality:fast
 pnpm quality:full
 pnpm qa:prepare -- --base origin/main --head HEAD --implementer-provider <provider> --implementer-model <model>
 pnpm qa:run                     # reviewer from AI_QA_*; or save a review and run qa:record
+pnpm qa:command-reviewer -- --command '<cli>' --reviewer-provider <p> --reviewer-model <m>
 pnpm qa:record -- --reviewer-provider <provider> --reviewer-model <model>
 pnpm qa:gate
+pnpm test:integrity
+pnpm evidence:collect           # optional profile checks
 pnpm prepr:gate
+pnpm pr:evidence -- --pr <n> --url <pr-url>
 pnpm pr:review -- --input <post-pr-review-input.json> --report <post-pr-review-report.json>
 pnpm quality:agent
 pnpm ai:sync && pnpm vendors:check   # after changing .ai/, AGENTS.md or vendor sync logic
@@ -44,8 +48,8 @@ pnpm ai:sync && pnpm vendors:check   # after changing .ai/, AGENTS.md or vendor 
 - Architecture rules pass.
 - The deterministic ratchet reports no new findings.
 - Cross-model QA passes for agent-generated changes, with no blocking findings.
-- `pnpm prepr:gate` passes against the exact current SHA with distinct reviewer and implementer identities; the PR states whether that evidence is `harness` or `declared`.
-- `pnpm pr:review` returns `APPROVED` for the current PR SHA, with published evidence and no actionable findings.
+- `pnpm prepr:gate` passes against the exact current SHA with an independent reviewer (different model family by default); the PR states whether that evidence is `harness` or `declared`.
+- `pnpm pr:review` returns `APPROVED` for the current PR SHA, with published evidence and no actionable findings. `BLOCKED` and `CHANGES_REQUESTED` exit non-zero.
 
 ## Skills
 

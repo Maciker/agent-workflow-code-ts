@@ -62,17 +62,38 @@ pnpm qa:record -- --reviewer-provider <provider> --reviewer-model <model>
 pnpm prepr:gate
 ```
 
-`pnpm qa:gate` validates the review JSON; `pnpm prepr:gate` additionally checks SHA, input and working-tree integrity and that the reviewer and implementer identities differ. It does not run the deterministic checks: `pnpm quality:agent` runs `quality:full` and then `prepr:gate`. Identities recorded with `qa:record` are declared, not machine-verified; `pnpm qa:run` records the reviewer identity from its provider call (see `.ai/commands/pre-pr.md`).
+`pnpm qa:gate` validates the review JSON. `pnpm prepr:gate` additionally checks:
+
+- exact base/head/merge-base SHAs and the diff digest
+- working-tree and QA-input integrity
+- reviewer independence by model family (not just string inequality)
+- test integrity (no silent weakened tests)
+- optional evidence-bundle sufficiency when the review profile requires it
+
+It writes `.ai/workspace/qa/outputs/review-provenance.json` and `.md`, and exits
+non-zero with `BLOCKED` when independence or SHA evidence cannot be proven.
+Identities recorded with `qa:record` are declared; `pnpm qa:run` or
+`pnpm qa:command-reviewer -- --reported-model …` can record harness evidence.
 
 ## Post-PR review
 
-After a PR is created, the portable post-PR review is a separate gate:
+After a PR is created:
 
 ```bash
+pnpm pr:evidence -- --pr <n> --url <pr-url>
 pnpm pr:review -- --input <post-pr-review-input.json> --report <post-pr-review-report.json>
 ```
 
-It returns exactly one of `APPROVED`, `CHANGES_REQUESTED`, `PENDING` or `BLOCKED`. The input must contain the exact PR base/head SHA, a complete diff snapshot, required checks, comments, existing reviews, exact implementer/reviewer identities and durable publication evidence. All of it is supplied by the caller; see the manual procedure in `docs/post-pr-review.md`. Any new push invalidates the result and requires a fresh input and review. Only `APPROVED` is eligible for human merge consideration; this workflow never merges, deploys or auto-merges.
+It returns exactly one of `APPROVED`, `CHANGES_REQUESTED`, `PENDING` or `BLOCKED`.
+`BLOCKED` and `CHANGES_REQUESTED` exit non-zero. The input must contain the exact
+PR base/head SHA, a complete diff digest, required checks, comments, existing
+reviews, implementer/reviewer identities with evidence, and durable publication
+evidence. See `docs/post-pr-review.md`.
+
+## Portable profile
+
+`quality/review-profile.json` configures identity policy, test integrity and
+evidence checks for this repository and for consumers. See `docs/review-profile.md`.
 
 ## Rule
 

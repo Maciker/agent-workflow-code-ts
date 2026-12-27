@@ -11,15 +11,28 @@ The provider adapter collects the PR snapshot and publishes the result. The repo
 The adapter must capture:
 
 - PR URL and number;
-- exact base/head SHA;
-- complete diff metadata and digest;
+- exact base/head SHA and merge-base;
+- complete diff metadata and digest (`git-diff-tree-raw-v1` from `pnpm pr:evidence`);
 - required checks and current conclusions;
 - comments and existing review states;
 - independent reviewer output;
-- verified implementer/reviewer identities;
+- implementer/reviewer identities with `evidence: "declared"` or `"harness"`;
+- optional test-integrity and evidence-bundle reports;
 - durable publication URL for the report.
 
+Independence is computed from the identities. A caller-supplied `independent: true`
+or `verified: true` flag is never enough on its own. The implementer identity is
+always declared; only a harness-observed reviewer may set `evidence: "harness"`.
+
 The local JSON report is a reproducible cache, not the durable source of truth. The report must be published as a PR review/comment or another durable review artifact before the state can be `APPROVED`.
+
+Collect a starter input from the local QA artifacts:
+
+```bash
+pnpm pr:evidence -- --pr <number> --url <pr-url>
+```
+
+Then fill checks, comments, reviews and publication from the forge tools.
 
 ## State machine
 

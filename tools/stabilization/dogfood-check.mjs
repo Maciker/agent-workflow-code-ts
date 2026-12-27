@@ -45,6 +45,14 @@ const requiredScripts = [
   'quality:full',
   'qa:prepare',
   'qa:gate',
+  'qa:record',
+  'qa:command-reviewer',
+  'prepr:gate',
+  'test:integrity',
+  'evidence:collect',
+  'evidence:verify',
+  'pr:evidence',
+  'pr:review',
   'dogfood:check',
   'quality:stabilization',
 ];
@@ -64,6 +72,16 @@ for (const path of [
   'docs/review-layers.md',
   'docs/human-in-the-loop.md',
   'docs/skill-intake-policy.md',
+  'docs/review-profile.md',
+  'docs/test-integrity.md',
+  'docs/post-pr-review.md',
+  'docs/qa-cross-model.md',
+  'docs/quality-gates.md',
+  'quality/review-profile.json',
+  'quality/schemas/review-profile.schema.json',
+  'quality/test-integrity-exceptions.json',
+  '.ai/commands/pre-pr.md',
+  '.ai/commands/post-pr-review.md',
   'examples/tasks/01-small-refactor.md',
   'examples/tasks/02-new-usecase.md',
   'examples/tasks/03-review-only.md',
@@ -117,7 +135,7 @@ for (const taskFile of taskFiles) {
 }
 
 const workspaceGitignore = read('.ai/workspace/.gitignore');
-for (const pattern of ['qa/outputs/', 'findings/', 'summaries/', 'plans/', 'prds/']) {
+for (const pattern of ['qa/outputs/', 'evidence/', 'findings/', 'summaries/', 'plans/', 'prds/']) {
   if (!workspaceGitignore.includes(pattern)) fail(`.ai/workspace/.gitignore missing ${pattern}`);
 }
 for (const pattern of ['repo-analysis/', 'tasks/']) {

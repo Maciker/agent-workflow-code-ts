@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Portable independent-review gate: `prepr:gate` and `pr:review` bind reviews to
+  exact base/head/merge-base SHAs and a `git-diff-tree-raw-v1` diff digest, recompute
+  reviewer independence by model family (same model via another provider fails),
+  write JSON/Markdown provenance, and exit non-zero with `BLOCKED` when
+  independence cannot be proven. Never invent identities.
+- Anti-false-green guard: `pnpm test:integrity` blocks skipped/focused tests,
+  removed assertions, relaxed thresholds/timeouts, undocumented suppressions,
+  grown baselines and check bypasses; documented exceptions are reported explicitly.
+- Evidence bundle + review profile: `quality/review-profile.json` configures
+  identity, test integrity and opt-in security/browser/a11y checks;
+  `pnpm evidence:*` and `pnpm pr:evidence` attach hashed artifacts for consumer repos.
+- CLI reviewer adapter: `pnpm qa:command-reviewer` runs OpenCode-style shell
+  reviewers, validates QA JSON and records declared or provider-reported identities.
 - QA identity evidence is now honest: identities are compared as lowercase
   `provider:model`, both providers are required, and run manifests record
   `harness` (reviewer identity from the `pnpm qa:run` provider call) or
