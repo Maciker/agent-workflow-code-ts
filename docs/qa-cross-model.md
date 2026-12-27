@@ -14,7 +14,9 @@ Its job is to catch semantic problems that deterministic tools usually miss:
 
 ## Policy
 
-The model that reviews the change must be different from the model that implemented it whenever possible.
+The model that reviews the change must be an independent model family from the
+implementer (configured in `quality/review-profile.json`). The same model through
+another provider, or two models of one family, fails closed.
 
 The QA agent is read-only. It reviews the clean input and returns JSON. It does not patch code.
 
@@ -64,12 +66,20 @@ Run the gate:
 pnpm qa:gate
 ```
 
-Record both identities (they are declared, not machine-verified; `pnpm qa:run` writes this record itself), then run deterministic gates plus the strict pre-PR gate:
+Record both identities (they are declared, not machine-verified; `pnpm qa:run`
+writes this record itself), or run a CLI reviewer:
 
 ```bash
 pnpm qa:record -- --reviewer-provider <provider> --reviewer-model <model>
+# or
+pnpm qa:command-reviewer -- --command '<opencode|other cli>' \
+  --reviewer-provider <provider> --reviewer-model <model> \
+  --implementer-provider <provider> --implementer-model <model>
 pnpm quality:agent
 ```
+
+Never invent provider or model names. If the independent reviewer is unavailable,
+stop and report the blocker.
 
 ## Expected JSON
 

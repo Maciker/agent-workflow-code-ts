@@ -8,6 +8,7 @@ findings/
 qa/inputs/
 qa/outputs/
 qa/reports/
+evidence/
 loop/
 pr-reviews/
 repo-analysis/*

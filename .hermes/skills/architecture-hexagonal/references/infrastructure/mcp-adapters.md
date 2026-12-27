@@ -11,4 +11,4 @@ Use this reference when a TypeScript project exposes application behavior throug
 
 Verify domain/use-case behavior without the protocol, then test registration and input/result mapping through the real client boundary. Include invalid input, unavailable resources and mutation authorization. Consult primary SDK/spec documentation for the installed version before adding dependencies or protocol examples.
 
-Original synthesis from `ai-learnings/masterclasses/masterclass-09-mcp` and `masterclass-09-mcp-hexagonal`; source locations and boundaries are recorded in repository-root `docs/source-intake.md`.
+Original synthesis of MCP adapter boundary lessons from prior training notes; decisions and redistribution boundaries are recorded in repository-root `docs/source-intake.md`.

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Maciker/agent-workflow-code-ts/blob/main/quality/schemas/review-profile.schema.json",
+  "title": "Portable review profile",
+  "type": "object",
+  "required": ["schemaVersion"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "baseRef": { "type": "string", "minLength": 1 },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "independence": { "enum": ["family", "model"] },
+        "requireHarnessReviewer": { "type": "boolean" },
+        "forbiddenReviewerProviders": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "testIntegrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "testFilePatterns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "configFilePatterns": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "baselinePaths": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "exceptionsPath": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bundlePath": { "type": "string", "minLength": 1 },
+        "requiredForPrePr": { "type": "boolean" },
+        "requiredForPostPr": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "command"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+              "kind": {
+                "enum": [
+                  "static-analysis",
+                  "unit-tests",
+                  "integration-tests",
+                  "e2e-tests",
+                  "security",
+                  "browser",
+                  "accessibility",
+                  "mutation",
+                  "architecture",
+                  "ratchet",
+                  "build",
+                  "other"
+                ]
+              },
+              "tool": { "type": "string", "minLength": 1 },
+              "command": { "type": "string", "minLength": 1 },
+              "required": { "type": "boolean" },
+              "artifacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "timeoutSeconds": { "type": "integer", "exclusiveMinimum": 0 },
+              "when": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["paths"],
+                "properties": {
+                  "paths": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,9 +4,9 @@ A portable workflow for agent-guided TypeScript development: clarify the problem
 design small changes, implement with feedback, and verify the result.
 
 Maintained by Iker Macaya from hands-on development and training. The workflow
-adapts selected practices from Matt Pocock's skills and the `ai-learnings`
-collection; an optional UI design pack includes Emil Kowalski's skills, all with
-[source attribution](THIRD_PARTY_NOTICES.md).
+adapts selected practices from Matt Pocock's skills and original summaries of
+prior training concepts; an optional UI design pack includes Emil Kowalski's
+skills, all with [source attribution](THIRD_PARTY_NOTICES.md).
 
 Start with the [workflow guide](docs/curated-workflows.md), the
 [skills catalog](docs/skills.md), the [source intake matrix](docs/source-intake.md),
@@ -96,9 +96,13 @@ pnpm quality:vendor      # sync + vendor check
 pnpm quality:codex       # validate the Codex adapter
 pnpm qa:prepare          # build an exact-SHA cross-model QA input from the diff
 pnpm qa:run              # request the QA review from the AI_QA_* provider (harness evidence)
+pnpm qa:command-reviewer # run a CLI reviewer (OpenCode-style) and record identities
 pnpm qa:record           # record declared implementer/reviewer model identities
 pnpm qa:gate             # validate the QA review JSON
-pnpm prepr:gate          # strict deterministic + exact-SHA PR gate
+pnpm test:integrity      # anti-false-green guard against weakened tests
+pnpm evidence:collect    # run profile evidence checks for HEAD
+pnpm prepr:gate          # strict exact-SHA + independence + integrity PR gate
+pnpm pr:evidence         # collect portable post-PR review input from local artifacts
 pnpm pr:review -- --input <post-pr-review-input.json> --report <post-pr-review-report.json>  # post-PR review state
 pnpm dogfood:check       # check scaffold and adapter structure
 pnpm doctor              # environment diagnostics

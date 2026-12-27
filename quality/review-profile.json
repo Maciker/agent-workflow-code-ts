@@ -1,0 +1,74 @@
+{
+  "$schema": "./schemas/review-profile.schema.json",
+  "schemaVersion": 1,
+  "name": "agent-workflow-code-ts",
+  "baseRef": "origin/main",
+  "identity": {
+    "independence": "family",
+    "requireHarnessReviewer": false,
+    "forbiddenReviewerProviders": ["mock"],
+    "families": {}
+  },
+  "testIntegrity": {
+    "enabled": true,
+    "exceptionsPath": "quality/test-integrity-exceptions.json"
+  },
+  "evidence": {
+    "bundlePath": ".ai/workspace/evidence/bundle.json",
+    "requiredForPrePr": false,
+    "requiredForPostPr": false,
+    "checks": [
+      {
+        "id": "unit-tests",
+        "kind": "unit-tests",
+        "tool": "vitest",
+        "command": "pnpm test",
+        "required": true,
+        "artifacts": []
+      },
+      {
+        "id": "typecheck",
+        "kind": "static-analysis",
+        "tool": "tsc",
+        "command": "pnpm typecheck",
+        "required": true,
+        "artifacts": []
+      },
+      {
+        "id": "lint",
+        "kind": "static-analysis",
+        "tool": "eslint",
+        "command": "pnpm lint",
+        "required": true,
+        "artifacts": []
+      },
+      {
+        "id": "security-semgrep",
+        "kind": "security",
+        "tool": "semgrep",
+        "command": "semgrep scan --config auto --json --output .quality/semgrep.json",
+        "required": false,
+        "artifacts": [".quality/semgrep.json"],
+        "when": { "paths": ["src/**", "tools/**"] }
+      },
+      {
+        "id": "browser-smoke",
+        "kind": "browser",
+        "tool": "playwright",
+        "command": "pnpm exec playwright test --reporter=json",
+        "required": false,
+        "artifacts": [],
+        "when": { "paths": ["**/*.tsx", "**/*.jsx", "web/**", "app/**", "pages/**"] }
+      },
+      {
+        "id": "a11y",
+        "kind": "accessibility",
+        "tool": "playwright-axe",
+        "command": "pnpm exec playwright test --grep @a11y --reporter=json",
+        "required": false,
+        "artifacts": [],
+        "when": { "paths": ["**/*.tsx", "**/*.jsx", "web/**", "app/**"] }
+      }
+    ]
+  }
+}

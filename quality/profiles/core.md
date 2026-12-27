@@ -27,8 +27,13 @@ Use this profile for any TypeScript package or application.
 ```text
 quality:fast  -> typecheck + lint + tests
 quality:full  -> fast + architecture + dead code + duplication + ratchet
-quality:agent -> full + cross-model QA gate
+quality:agent -> full + cross-model QA gate (prepr:gate)
 ```
+
+## Review profile
+
+`quality/review-profile.json` configures independent-reviewer policy, the
+test-integrity guard and optional evidence checks. See `docs/review-profile.md`.
 
 ## Notes
 

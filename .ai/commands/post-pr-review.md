@@ -7,16 +7,17 @@ Run this command immediately after the agent creates a pull request and before a
 - The review is part of the repository workflow, not a Cursor Automation, Bugbot, webhook or background vendor automation.
 - Provider adapters must supply the PR URL/number, exact base/head SHAs, complete diff metadata, required checks, comments and existing reviews.
 - The reviewer is read-only and must use a clean context.
-- Use a provider/model different from the implementer whenever the identity can be verified.
-- Never invent model or provider identities.
+- Use an independent model family from the implementer. Independence is computed; do not trust a typed `independent` flag.
+- Never invent model or provider identities. Set `evidence` to `harness` or `declared` honestly.
 - A changed head SHA invalidates every previous post-PR review.
 - Do not merge, deploy or auto-merge from this command.
 
 ## Invocation
 
-Prepare a portable JSON input using the repository contract:
+Collect a starter input from local QA artifacts, then fill forge fields:
 
 ```bash
+pnpm pr:evidence -- --pr <number> --url <pr-url>
 pnpm pr:review -- --input <post-pr-review-input.json> --report <post-pr-review-report.json>
 ```
 

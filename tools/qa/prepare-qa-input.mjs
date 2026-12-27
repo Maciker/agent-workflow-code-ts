@@ -3,12 +3,15 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { argHelpers } from "../lib/args.mjs";
-import { resolveRefSha, sha256, workingTreeSnapshot } from "./qa-context.mjs";
+import { loadReviewProfile } from "../review/profile.mjs";
+import { diffEvidence, resolveRefSha, sha256, workingTreeSnapshot } from "./qa-context.mjs";
 
 const root = process.cwd();
 const { valueLoose: argValue, flag: hasFlag } = argHelpers();
 
-const base = argValue("--base", "origin/main");
+const profilePath = argValue("--profile", undefined);
+const { profile } = loadReviewProfile(root, profilePath);
+const base = argValue("--base", profile.baseRef ?? "origin/main");
 const head = argValue("--head", "HEAD");
 const out = argValue("--out", ".ai/workspace/qa/inputs/qa-input.md");
 const prd = argValue("--prd", undefined);
@@ -20,6 +23,7 @@ const contextPath = argValue("--context", ".ai/workspace/qa/inputs/qa-context.js
 // which is usually not the implementing agent, so they are not used as a fallback.
 const implementerProvider = argValue("--implementer-provider", null);
 const implementerModel = argValue("--implementer-model", null);
+const implementerFamily = argValue("--implementer-family", null);
 
 function readOptional(filePath) {
   if (!filePath) return "";
@@ -44,6 +48,7 @@ function section(title, body) {
 
 const baseSha = resolveRefSha(root, base);
 const headSha = resolveRefSha(root, head);
+const evidence = diffEvidence(root, baseSha, headSha);
 const prompt = readOptional(".ai/prompts/qa-cross-model.md");
 const agents = readOptional("AGENTS.md");
 const qualityReport = readOptional(".quality/ratchet-report.json");
@@ -55,8 +60,10 @@ const commits = runGit(["log", "--oneline", `${base}..${head}`], "Commit list un
 const output = `# Cross-model QA input
 
 Generated at: ${new Date().toISOString()}
-Base ref: \`${base}\`
-Head ref: \`${head}\`
+Base ref: \`${base}\` (\`${baseSha}\`)
+Head ref: \`${head}\` (\`${headSha}\`)
+Merge-base: \`${evidence.mergeBaseSha}\`
+Diff SHA-256 (\`${evidence.diffAlgorithm}\`): \`${evidence.diffSha256}\`
 
 ${section("QA reviewer instructions", prompt)}
 ${section("Repository guardrails", agents)}
@@ -86,11 +93,17 @@ fs.writeFileSync(contextAbsolute, `${JSON.stringify({
   baseSha,
   headRef: head,
   headSha,
+  mergeBaseSha: evidence.mergeBaseSha,
+  diffSha256: evidence.diffSha256,
+  diffAlgorithm: evidence.diffAlgorithm,
+  fileCount: evidence.files.length,
   inputPath: out,
   inputSha256: sha256(output),
   workingTree: workingTreeSnapshot(root),
   implementerProvider: implementerProvider || null,
   implementerModel: implementerModel || null,
+  implementerFamily: implementerFamily || null,
+  profilePath: profilePath || null,
 }, null, 2)}\n`);
 
 if (!hasFlag("--quiet")) {

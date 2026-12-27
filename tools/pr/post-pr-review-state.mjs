@@ -3,7 +3,12 @@
  *
  * Provider adapters collect the PR snapshot, diff, checks, comments and reviews.
  * This module evaluates that evidence without calling GitHub, Cursor or any model.
+ * Independence and identity verification are computed here; caller-supplied
+ * `independent` / `verified` flags are never trusted on their own.
  */
+import { assessIndependence } from "../qa/model-identity.mjs";
+import { DIFF_DIGEST_ALGORITHM } from "../qa/qa-context.mjs";
+
 export const POST_PR_REVIEW_STATUSES = Object.freeze([
   "APPROVED",
   "CHANGES_REQUESTED",
@@ -13,6 +18,7 @@ export const POST_PR_REVIEW_STATUSES = Object.freeze([
 
 const pendingValues = new Set(["queued", "in_progress", "pending", "waiting", "requested"]);
 const successfulConclusions = new Set(["success", "neutral", "skipped"]);
+const identityEvidenceValues = new Set(["harness", "declared"]);
 
 function stringValue(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -71,7 +77,33 @@ function observedChecks(checks) {
   }));
 }
 
-function evidenceSummary(input, pr, diff, checks, comments, reviews, reviewer, implementer) {
+/** Resolve provider/model from explicit fields or from a `provider:model` identity string. */
+function partyFields(party = {}) {
+  const identity = stringValue(party.identity);
+  const colon = identity.indexOf(":");
+  const fromIdentity = colon > 0
+    ? { provider: identity.slice(0, colon), model: identity.slice(colon + 1) }
+    : { provider: "", model: "" };
+  return {
+    provider: stringValue(party.provider) || fromIdentity.provider,
+    model: stringValue(party.model) || fromIdentity.model,
+    family: stringValue(party.family) || null,
+  };
+}
+
+/**
+ * How the identity was obtained. `verified: true` without an evidence field is treated as the
+ * legacy harness claim for reviewers and as declared for implementers. An explicit `evidence`
+ * value always wins. Unknown values fail closed.
+ */
+function resolveEvidence(party, role) {
+  const explicit = stringValue(party?.evidence).toLowerCase();
+  if (explicit) return identityEvidenceValues.has(explicit) ? explicit : "invalid";
+  if (party?.verified === true) return role === "reviewer" ? "harness" : "declared";
+  return null;
+}
+
+function evidenceSummary(input, pr, diff, checks, comments, reviews, reviewer, implementer, independence) {
   return {
     pr: {
       number: pr.number,
@@ -85,8 +117,10 @@ function evidenceSummary(input, pr, diff, checks, comments, reviews, reviewer, i
       complete: diff.complete === true,
       baseSha: diff.baseSha ?? null,
       headSha: diff.headSha ?? null,
+      mergeBaseSha: diff.mergeBaseSha ?? null,
       fileCount: Array.isArray(diff.files) ? diff.files.length : 0,
       digest: stringValue(diff.digest) || null,
+      algorithm: stringValue(diff.algorithm) || null,
     },
     checks: {
       status: stringValue(checks.status).toLowerCase() || "unknown",
@@ -108,22 +142,49 @@ function evidenceSummary(input, pr, diff, checks, comments, reviews, reviewer, i
       url: stringValue(reviewItem?.url) || null,
     })),
     reviewer: {
-      identity: stringValue(reviewer.identity) || null,
-      provider: stringValue(reviewer.provider) || null,
-      model: stringValue(reviewer.model) || null,
-      verified: reviewer.verified === true,
-      independent: reviewer.independent === true,
+      identity: independence.reviewer.identity,
+      provider: independence.reviewer.provider,
+      model: independence.reviewer.model,
+      family: independence.reviewer.family,
+      evidence: resolveEvidence(reviewer, "reviewer"),
+      verified: resolveEvidence(reviewer, "reviewer") === "harness",
+      independent: independence.independent === true,
     },
     implementer: {
-      identity: stringValue(implementer.identity) || null,
-      provider: stringValue(implementer.provider) || null,
-      model: stringValue(implementer.model) || null,
-      verified: implementer.verified === true,
+      identity: independence.implementer.identity,
+      provider: independence.implementer.provider,
+      model: independence.implementer.model,
+      family: independence.implementer.family,
+      evidence: resolveEvidence(implementer, "implementer"),
+      verified: false,
     },
+    independence: {
+      independent: independence.independent === true,
+      basis: independence.basis,
+      reasons: independence.reasons,
+    },
+    testIntegrity: input.testIntegrity
+      ? { status: stringValue(input.testIntegrity.status).toLowerCase() || null, blocking: input.testIntegrity.summary?.blocking ?? null }
+      : null,
+    evidenceBundle: input.evidenceBundle
+      ? { status: stringValue(input.evidenceBundle.status).toLowerCase() || null, reasons: input.evidenceBundle.reasons ?? [] }
+      : null,
   };
 }
 
-export function evaluatePostPrReview(input) {
+function digestLooksBound(diff) {
+  const digest = stringValue(diff.digest);
+  if (!digest) return false;
+  const algorithm = stringValue(diff.algorithm);
+  const hex = digest.startsWith("sha256:") ? digest.slice("sha256:".length) : digest;
+  if (algorithm === DIFF_DIGEST_ALGORITHM || /^[0-9a-f]{64}$/i.test(hex)) {
+    return /^[0-9a-f]{64}$/i.test(hex);
+  }
+  // Legacy free-form digests remain acceptable when no algorithm is claimed.
+  return digest.length > 0;
+}
+
+export function evaluatePostPrReview(input, policy = {}) {
   const pr = input?.pr ?? {};
   const current = input?.current ?? {};
   const diff = input?.diff ?? {};
@@ -133,7 +194,16 @@ export function evaluatePostPrReview(input) {
   const reviews = input?.reviews ?? [];
   const reviewer = review.reviewer ?? input?.reviewer ?? {};
   const implementer = review.implementer ?? input?.implementer ?? {};
-  const evidence = evidenceSummary(input ?? {}, pr, diff, checks, comments, reviews, reviewer, implementer);
+  const identityPolicy = {
+    independence: policy.independence ?? input?.identityPolicy?.independence ?? "family",
+    forbiddenReviewerProviders: policy.forbiddenReviewerProviders ?? input?.identityPolicy?.forbiddenReviewerProviders ?? ["mock"],
+    families: policy.families ?? input?.identityPolicy?.families ?? {},
+  };
+  const requireHarness = policy.requireHarnessReviewer === true
+    || input?.identityPolicy?.requireHarnessReviewer === true;
+
+  const independence = assessIndependence(partyFields(implementer), partyFields(reviewer), identityPolicy);
+  const evidence = evidenceSummary(input ?? {}, pr, diff, checks, comments, reviews, reviewer, implementer, independence);
   const findings = reviewFindings(review);
 
   if (!Number.isInteger(pr.number) || pr.number < 1 || !stringValue(pr.url)) {
@@ -148,17 +218,40 @@ export function evaluatePostPrReview(input) {
   if (diff.complete !== true || diff.baseSha !== pr.baseSha || diff.headSha !== pr.headSha) {
     return statusResult("BLOCKED", ["complete_diff_evidence_missing"], evidence, findings);
   }
-  if (reviewer.verified !== true || !stringValue(reviewer.identity)) {
+  if (!digestLooksBound(diff)) {
+    return statusResult("BLOCKED", ["diff_digest_missing"], evidence, findings);
+  }
+
+  const reviewerEvidence = evidence.reviewer.evidence;
+  const implementerEvidence = evidence.implementer.evidence;
+  if (!independence.reviewer.identity || !reviewerEvidence || reviewerEvidence === "invalid") {
     return statusResult("BLOCKED", ["reviewer_identity_unverified"], evidence, findings);
   }
-  if (implementer.verified !== true || !stringValue(implementer.identity)) {
+  if (!independence.implementer.identity || !implementerEvidence || implementerEvidence === "invalid") {
     return statusResult("BLOCKED", ["implementer_identity_unverified"], evidence, findings);
   }
-  if (reviewer.independent !== true || reviewer.identity === implementer.identity) {
+  if (!independence.independent) {
     return statusResult("BLOCKED", ["reviewer_is_not_independent"], evidence, findings);
+  }
+  if (requireHarness && reviewerEvidence !== "harness") {
+    return statusResult("BLOCKED", ["harness_evidence_required"], evidence, findings);
   }
   if (!["pass", "iterate", "stop"].includes(stringValue(review.decision).toLowerCase())) {
     return statusResult("BLOCKED", ["review_decision_missing"], evidence, findings);
+  }
+
+  const testIntegrity = input?.testIntegrity;
+  if (testIntegrity && stringValue(testIntegrity.status).toLowerCase() === "fail") {
+    return statusResult("BLOCKED", ["test_integrity_failed"], evidence, findings);
+  }
+  const evidenceBundle = input?.evidenceBundle;
+  if (evidenceBundle && stringValue(evidenceBundle.status).toLowerCase() === "insufficient") {
+    return statusResult("BLOCKED", ["evidence_bundle_insufficient"], evidence, findings);
+  }
+  if (policy.requireEvidenceBundle === true || input?.identityPolicy?.requireEvidenceBundle === true) {
+    if (!evidenceBundle || stringValue(evidenceBundle.status).toLowerCase() !== "sufficient") {
+      return statusResult("BLOCKED", ["evidence_bundle_insufficient"], evidence, findings);
+    }
   }
 
   const checkItems = observedChecks(checks);

@@ -1,4 +1,16 @@
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
+// True when the module was started as a script, false when it was imported by another tool.
+export function isMainModule(moduleUrl) {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
 
 // Shared CLI argument helpers for the tools/ scripts. Two option variants are
 // intentionally provided: `value` ignores the next token when it looks like

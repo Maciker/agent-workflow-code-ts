@@ -3,7 +3,7 @@
 ## Scope and revisions
 
 - Destination baseline: `Maciker/agent-workflow-code-ts@ee7e1ccb91760e91f1ba48cca5d93ab6a7b55570`.
-- Training collection: `Maciker/ai-learnings@c614b59c2da8bc87fe072f671c85317647ba6016`.
+- Prior training notes: reviewed privately during intake; not named or redistributed here.
 - Matt Pocock: `mattpocock/skills@c55ee46073ed923f86ce59a5eb3b6d895095d1b7`.
 - Emil Kowalski: `emilkowalski/skills@d16ebe60d09a5ba2afcb7054ede9d0a10c9f6128`.
 
@@ -42,7 +42,7 @@ The recursive default-branch trees were inventoried; relevant instructions, skil
 | [writing-shape](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/in-progress/writing-shape/SKILL.md) | Not imported (in progress) | Long-form writing is outside the coding workflow. |
 | [git-guardrails-claude-code](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/misc/git-guardrails-claude-code/SKILL.md) | Not imported | Vendor-specific hooks; retain current permission profiles and generated adapters. |
 | [migrate-to-shoehorn](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/misc/migrate-to-shoehorn/SKILL.md) | Not imported | One-off dependency migration; no demonstrated need in this repository. |
-| [scaffold-exercises](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/misc/scaffold-exercises/SKILL.md) | Not imported | Training exercise generation belongs in ai-learnings. |
+| [scaffold-exercises](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/misc/scaffold-exercises/SKILL.md) | Not imported | Training exercise generation belongs outside this coding workflow package. |
 | [setup-pre-commit](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/misc/setup-pre-commit/SKILL.md) | Already covered | Existing `.githooks/` and `pnpm setup:hooks`; no duplicate installer. |
 | [grill-me](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/productivity/grill-me/SKILL.md) | Adapted | `.ai/skills/grill-me/`, `/grill-me`; a user-started interview for plans, decisions and ideas. |
 | [grilling](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/productivity/grilling/SKILL.md) | Adapted | `.ai/skills/grilling/`; decision-tree rounds, local fact-finding and explicit handoff. |
@@ -52,24 +52,25 @@ The recursive default-branch trees were inventoried; relevant instructions, skil
 | [wait-what](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/productivity/wait-what/SKILL.md) | Already covered | Existing concise-communication policy; no separate conversational command. |
 | [writing-for-agents](https://github.com/mattpocock/skills/blob/c55ee46073ed923f86ce59a5eb3b6d895095d1b7/skills/productivity/writing-for-agents/SKILL.md) | Adapted | `.ai/skills/writing-for-agents/`, `/review-skill`; no vendor tool coupling. |
 
-## Training collection intake
+## Prior training intake (generic; private sources not named)
 
-| Source area | Contents | Decision |
+Private training notes and classroom materials were compared with the existing core during intake. This repository keeps only original summaries and locally authored guidance. Course applications, slides, exercises, datasets, provider configs and scripts were not imported. Private source paths and repository names are omitted on purpose.
+
+| Topic area | Contents reviewed | Decision |
 | --- | --- | --- |
-| [LeanMind/Lista_conceptos.md](https://github.com/Maciker/ai-learnings/blob/c614b59c2da8bc87fe072f671c85317647ba6016/LeanMind/Lista_conceptos.md) | Training concepts | Existing context, trust, task workspace and review policies already cover most concepts. Added domain vocabulary, observable specs and migration guidance as original summaries. |
-| [LeanMind/desarrollo-guiado-por-ia-ts](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/LeanMind/desarrollo-guiado-por-ia-ts) | Guided TypeScript exercise | Existing planner/executor/reviewer and vendor generation already implement the reusable pattern. Do not replace the richer generator with the course script or import the mood application. |
-| [LeanMind/desarrollo-guiado-por-ia-python](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/LeanMind/desarrollo-guiado-por-ia-python) | Python exercise | Outside the TypeScript package; generic workflow is already covered. |
-| [LeanMind/desarrollo-ia-ts](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/LeanMind/desarrollo-ia-ts) | Unguided TypeScript baseline | Training comparison, not a reusable workflow addition. |
-| [LeanMind/desarrollo-ia-python](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/LeanMind/desarrollo-ia-python) | Unguided Python baseline | Training comparison, outside this package. |
-| [masterclasses/backend-architecture-rules](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/backend-architecture-rules) | Backend rules | Already represented by architecture-hexagonal, design-principles, testing-standards and XP/TDD. Preserve one canonical version. |
-| [masterclasses/backend-template](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/backend-template) | Backend application template | Keep domain rules already in the core; no application code, environment files, generated build artifacts or database dependencies imported. |
-| [masterclasses/frontend-rules](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/frontend-rules) | Frontend rules | Already represented by the optional frontend-patterns profile. Do not make framework-specific rules universal. |
-| [masterclasses/frontend-template](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/frontend-template) | React application template | Optional frontend guidance already present; do not import the classroom application or its tooling. |
-| [masterclasses/fullstack-solo-developer](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/fullstack-solo-developer) | Fullstack workflow and OpenSpec | Existing review agents, optional OpenSpec commands and core skills cover these patterns; no duplicate Claude skill tree. |
-| [masterclasses/masterclass-04-skills](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/masterclass-04-skills) | Skill authoring and review | Original `/review-skill` procedure; reuse the local knowledge/command/agent distinction rather than Claude-specific scaffolding. |
-| [masterclasses/masterclass-08-n8n](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/masterclass-08-n8n) | n8n operations | Deployment, workflow backups and webhook tests belong in an automation package. Exported workflow JSON can contain inline secrets/data; no blanket safe-to-publish claim adopted. |
-| [masterclasses/masterclass-09-mcp](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/masterclass-09-mcp) | Small MCP server | New optional MCP architecture reference captures protocol-boundary lessons without importing SDK/version claims or the lsof application. |
-| [masterclasses/masterclass-09-mcp-hexagonal](https://github.com/Maciker/ai-learnings/tree/c614b59c2da8bc87fe072f671c85317647ba6016/masterclasses/masterclass-09-mcp-hexagonal) | HTTP and MCP adapters | New architecture reference covers shared use cases, task-oriented tool catalogs and protocol-level verification; no runtime dependency added. |
+| Training concepts list | Domain vocabulary and guided-development ideas | Existing context, trust, task workspace and review policies already cover most concepts. Added domain vocabulary, observable specs and migration guidance as original summaries. |
+| Guided TypeScript exercise | Planner/executor classroom pattern | Existing planner/executor/reviewer and vendor generation already implement the reusable pattern. Do not replace the richer generator with a course script or import classroom applications. |
+| Guided / unguided Python baselines | Non-TypeScript exercises | Outside this TypeScript package; generic workflow is already covered. |
+| Unguided TypeScript baseline | Training comparison only | Not a reusable workflow addition. |
+| Backend architecture rules | Layering and design rules | Already represented by architecture-hexagonal, design-principles, testing-standards and XP/TDD. Preserve one canonical version. |
+| Backend application template | Sample backend app | Keep domain rules already in the core; no application code, environment files, generated build artifacts or database dependencies imported. |
+| Frontend rules | Framework-specific frontend guidance | Already represented by the optional frontend-patterns profile. Do not make framework-specific rules universal. |
+| Frontend application template | Sample React app | Optional frontend guidance already present; do not import the classroom application or its tooling. |
+| Fullstack solo-developer workflow | Fullstack workflow and OpenSpec-style process | Existing review agents, optional OpenSpec commands and core skills cover these patterns; no duplicate vendor-specific skill tree. |
+| Skill authoring masterclass | Skill authoring and review | Original `/review-skill` procedure; reuse the local knowledge/command/agent distinction rather than vendor-specific scaffolding. |
+| Automation / n8n operations | Workflow automation ops | Deployment, workflow backups and webhook tests belong in an automation package. Exported workflow JSON can contain inline secrets/data; no blanket safe-to-publish claim adopted. |
+| Small MCP server notes | Protocol-boundary examples | New optional MCP architecture reference captures protocol-boundary lessons without importing SDK/version claims or classroom applications. |
+| HTTP and MCP adapters | Shared use cases across protocols | New architecture reference covers shared use cases, task-oriented tool catalogs and protocol-level verification; no runtime dependency added. |
 
 ## Deliberate reconciliations
 

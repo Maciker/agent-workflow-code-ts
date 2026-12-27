@@ -1,6 +1,6 @@
 # Using the curated workflow
 
-This repository is Iker Macaya's maintained TypeScript workflow: shared instructions in `.ai/`, generated adapters, and executable quality gates. Training stays in `ai-learnings`; reusable practices enter here after comparison and adaptation. [Source intake](source-intake.md) records the decisions.
+This repository is Iker Macaya's maintained TypeScript workflow: shared instructions in `.ai/`, generated adapters, and executable quality gates. Private training materials stay outside this package; reusable practices enter here after comparison and adaptation. [Source intake](source-intake.md) records the decisions.
 
 ## Choose the next action
 
