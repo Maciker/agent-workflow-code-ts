@@ -28,12 +28,8 @@ Thirteen skills and their companion Markdown resources are included under `.ai/s
 
 This is a maintained integration of the reviewed revision, not an automatic upstream mirror or endorsement. Repository-specific approval, implementation, testing, and review requirements take precedence. See [the intake matrix](docs/source-intake.md) for per-skill decisions.
 
-## Iker Macaya — ai-learnings training collection
+## Prior training materials (summarized, not redistributed)
 
-Source: https://github.com/Maciker/ai-learnings
+Some workflow concepts and architecture references were informed by private training notes and classroom materials reviewed during intake. This repository contains only original summaries and locally authored guidance; it does not redistribute course applications, slides, exercises, datasets, provider configurations or course scripts.
 
-Reviewed revision: `c614b59c2da8bc87fe072f671c85317647ba6016` (2026-09-18).
-
-The collection contains LeanMind exercises/notes and Software Crafters masterclasses. The source is credited for the training concepts and architecture examples identified in the intake matrix. This change adds original summaries and links; it does not redistribute course applications, slides, exercises, datasets, provider configurations or course scripts verbatim.
-
-The collection has no root license in the reviewed tree. Some individual READMEs mention MIT, which is not treated as permission for every course file. Verify provenance and redistribution rights separately before copying additional training assets or publishing previously private material. This notice does not grant a license to the overall repository or retrospectively license pre-existing files.
+Private training sources are not named or linked here. Verify provenance and redistribution rights separately before importing any additional training assets. This notice does not grant a license to third-party course materials or retrospectively license pre-existing files.

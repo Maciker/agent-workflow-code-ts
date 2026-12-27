@@ -4,9 +4,9 @@ A portable workflow for agent-guided TypeScript development: clarify the problem
 design small changes, implement with feedback, and verify the result.
 
 Maintained by Iker Macaya from hands-on development and training. The workflow
-adapts selected practices from Matt Pocock's skills and the `ai-learnings`
-collection; an optional UI design pack includes Emil Kowalski's skills, all with
-[source attribution](THIRD_PARTY_NOTICES.md).
+adapts selected practices from Matt Pocock's skills and original summaries of
+prior training concepts; an optional UI design pack includes Emil Kowalski's
+skills, all with [source attribution](THIRD_PARTY_NOTICES.md).
 
 Start with the [workflow guide](docs/curated-workflows.md), the
 [skills catalog](docs/skills.md), the [source intake matrix](docs/source-intake.md),
